@@ -1,6 +1,6 @@
-# Self-Hosted LRCLIB Proxy with VLESS Routing
+# Self-Hosted LRCLIB & Musixmatch Proxy with VLESS Routing
 
-A lightweight, production-ready, self-hosted reverse proxy for **LRCLIB** (`https://lrclib.net`) that optionally routes all outbound upstream traffic through a user-supplied **VLESS VPN URI** (`vless://...`).
+A lightweight, production-ready, self-hosted reverse proxy for **LRCLIB** (`https://lrclib.net`) and **Musixmatch API** (`https://apic-desktop.musixmatch.com`) that optionally routes all outbound upstream traffic through a user-supplied **VLESS VPN URI** (`vless://...`).
 
 ## Architecture & Tech Stack
 
@@ -15,7 +15,7 @@ A lightweight, production-ready, self-hosted reverse proxy for **LRCLIB** (`http
 ### Prerequisites
 
 - Node.js >= 18
-- `xray` binary installed locally (if running in VPN mode outside Docker; optional for direct mode).
+- `xray` binary (automatically downloaded if missing).
 
 ### Installation
 
@@ -37,14 +37,10 @@ A lightweight, production-ready, self-hosted reverse proxy for **LRCLIB** (`http
   ```
 - **VPN Mode via CLI Flag:**
   ```bash
-  npm run dev -- --vless "vless://uuid@host:port?encryption=none&security=reality&type=tcp&sni=...&pbk=...&sid=..."
+  npm run dev -- --vless "vless://..."
   ```
 - **Interactive TTY Prompt:**
-  If `VLESS_URI` is not set in `.env` and you run `npm run dev` in an interactive terminal, you will be prompted:
-  ```
-  Enter VLESS VPN key (leave empty for direct connection):
-  ```
-  Press `Enter` to skip and run in direct mode, or paste your VLESS URI.
+  If `VLESS_URI` is not set in `.env` and you run `npm run dev` in an interactive terminal, you will be prompted to enter your VLESS VPN key (or press Enter for direct connection).
 
 ---
 
@@ -56,37 +52,31 @@ Build and run using Docker Compose:
 docker compose up --build
 ```
 
-For interactive TTY prompt inside Docker:
-```bash
-docker compose run --rm lrclib-proxy
-```
-
 ---
 
 ## API Endpoints & Usage
 
-Once running, the proxy mirrors `https://lrclib.net` at `http://localhost:3000`.
+The proxy exposes structured routes:
 
 ### 1. Health & VPN Status Check
 ```bash
 curl http://localhost:3000/healthz
 ```
-Response:
-```json
-{
-  "status": "ok",
-  "vpn_enabled": true,
-  "vpn_connected": true,
-  "upstream": "https://lrclib.net"
-}
-```
 
-### 2. Search Lyrics (`/api/search`)
-```bash
-curl "http://localhost:3000/api/search?track_name=Yellow&artist_name=Coldplay"
-```
+### 2. LRCLIB Requests (`/lrclib/*`)
+Proxies to `https://lrclib.net/*` using the user-set VPN key.
+- **Get Lyrics:**
+  ```bash
+  curl "http://localhost:3000/lrclib/api/get?track_name=Yellow&artist_name=Coldplay&duration=269"
+  ```
+- **Search Lyrics:**
+  ```bash
+  curl "http://localhost:3000/lrclib/api/search?track_name=Yellow&artist_name=Coldplay"
+  ```
 
-### 3. Get Lyrics (`/api/get`)
-```bash
-curl "http://localhost:3000/api/get?track_name=Yellow&artist_name=Coldplay&album_name=Parachutes&duration=269"
-```
+### 3. Musixmatch Requests (`/musixmatch/*`)
+Proxies to `https://apic-desktop.musixmatch.com/*` using the user-set VPN key (matching `Myzel394/navidrome-musixmatch-plugin`).
+- **Search Track / Get Lyrics:**
+  ```bash
+  curl "http://localhost:3000/musixmatch/ws/1.1/track.search?q_track=Yellow&q_artist=Coldplay&usertoken=YOUR_TOKEN&app_id=desktop-web-v1.0"
+  ```

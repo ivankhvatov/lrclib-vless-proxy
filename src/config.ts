@@ -3,6 +3,7 @@ import readline from 'readline';
 export interface AppConfig {
   port: number;
   upstreamUrl: string;
+  musixmatchUpstreamUrl: string;
   vlessUri: string;
   userAgent: string;
 }
@@ -19,6 +20,7 @@ export async function loadConfig(): Promise<AppConfig> {
 
   const port = parseInt(process.env.PORT || '3000', 10);
   const upstreamUrl = process.env.UPSTREAM_URL || 'https://lrclib.net';
+  const musixmatchUpstreamUrl = process.env.MUSIXMATCH_UPSTREAM_URL || 'https://apic-desktop.musixmatch.com';
   let vlessUri = cliVless || process.env.VLESS_URI || '';
   const userAgent = process.env.USER_AGENT || 'LRCLIB-Custom-Proxy/1.0.0';
 
@@ -29,6 +31,7 @@ export async function loadConfig(): Promise<AppConfig> {
   return {
     port,
     upstreamUrl,
+    musixmatchUpstreamUrl,
     vlessUri: vlessUri.trim(),
     userAgent,
   };

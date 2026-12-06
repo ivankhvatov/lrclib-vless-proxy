@@ -10,8 +10,9 @@ async function main() {
   try {
     const config = await loadConfig();
 
-    console.log(`[INFO] Initializing LRCLIB Proxy...`);
-    console.log(`[INFO] Upstream: ${config.upstreamUrl}`);
+    console.log(`[INFO] Initializing LRCLIB & Musixmatch Proxy...`);
+    console.log(`[INFO] LRCLIB Upstream: ${config.upstreamUrl}`);
+    console.log(`[INFO] Musixmatch Upstream: ${config.musixmatchUpstreamUrl}`);
     console.log(`[INFO] User-Agent: ${config.userAgent}`);
 
     // Start Xray if VLESS URI is provided
@@ -21,10 +22,10 @@ async function main() {
       logger: true,
     });
 
-    setupProxy(fastify, config.upstreamUrl, config.vlessUri, config.userAgent);
+    setupProxy(fastify, config.upstreamUrl, config.musixmatchUpstreamUrl, config.vlessUri, config.userAgent);
 
     await fastify.listen({ port: config.port, host: '0.0.0.0' });
-    console.log(`[INFO] LRCLIB Proxy running at http://0.0.0.0:${config.port}`);
+    console.log(`[INFO] Proxy running at http://0.0.0.0:${config.port}`);
   } catch (err) {
     console.error('[FATAL] Failed to start proxy:', err);
     process.exit(1);
